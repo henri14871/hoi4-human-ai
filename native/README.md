@@ -215,3 +215,74 @@ py -c "import ctypes;f=ctypes.WinDLL(r'build\version.dll').HaiSelfTest;f.argtype
 - `vtables.py` dumps vtables and shows which slots each class overrides
 
 Set `HOI4_EXE` to point them at your game.
+
+## macOS
+
+The Mac build lives in `native/mac` and shares the design above; `prepare.cpp`, the AI-only define
+list and the pack parsing are the same code. Everything below was found in the 1.20.2 Mac binary
+(`hoi4.app/Contents/MacOS/hoi4`: x86-64 only, not position-independent, built with clang) and is
+looked up by signature and Itanium RTTI at startup, like on Windows.
+
+| | Windows | macOS |
+|---|---|---|
+| Loaded as | `version.dll` proxy | `libsteam_api.dylib` stand-in that re-exports the real one (`libsteam_api_real.dylib`) |
+| `human_ai` switch | its own global byte | byte `+0x99` of a struct of debug switches |
+| Update slots | `CAIModule` vtable 11–17 | 12–18 |
+| Module → country | `owner->vfunc1()` | `owner->vfunc2()` (`call [rax+0x10]`) |
+| Naval sub-AI | minister `+0x5a0` | minister `+0x588` |
+| Game strings | MSVC `std::string`, built with the game's own constructor | libc++ `std::string`, shared with the system |
+| `PHYSFS_mount` | exported | found by signature |
+| AI database loaders | the five loader call sites | every database wrapper's `LoadFiles` call, filtered by folder when it runs |
+| Client AI tick | rewrite the scheduler's `je` while playing | hook the scheduler's context lookup and answer "runs the AI" while needed |
+| Settings window | `HumanAI.exe` (WinForms) | `HumanAI.app` (AppKit, `native/mac/app/HumanAI.mm`), optional |
+| In-game panel | Workshop mod in the playset | built in: `panel.cpp` adds `human_ai_panel/` to the game's files |
+
+**Patching code under Rosetta 2.** On Apple Silicon the game runs translated, and the usual
+`mprotect`/`vm_protect` route fails: a file-backed code page can be made writable but never
+executable again, and a page swapped in with `mach_vm_remap` is ignored by the translator. What
+works is replacing the 16 KiB page with an anonymous copy (`mmap` with `MAP_FIXED`), editing that,
+and marking it executable (`patch.cpp`). A page can't run while it is being edited, so all code
+patches are made in the library's initializer, before the game's `main()` and before it has any
+threads, and nothing is patched afterwards. That is why the client AI tick is a hook rather than a
+live code edit, and why the vtable and flag writes (plain data) are the only things that change
+while the game runs.
+
+**Built-in panel.** The game adds its folders with `PHYSFS_mount(dir, NULL, 0)` from six call
+sites (install folder, Documents, `tweakergui_assets`, each DLC and playset mod). It mounts its
+install folder early, then resets PhysFS and mounts everything again, so `panel.cpp` points those
+calls at `HaiMount`, which adds `human_ai_panel` (append, lowest priority) after every mount of the
+install folder. The panel's `common/` files change the checksum like a mod; `ingame_panel=0`
+leaves it out. Checked on 1.20.2.1: the panel's `on_startup` runs (`HAI_CMD` lines in `game.log`)
+with no errors in `error.log`.
+
+**Self-test.** `native/mac/out/hai_selftest <game binary>` maps the game binary at its linked
+address inside a small tool (nothing in it runs) and performs every lookup the real startup does,
+without patching. It needs no game launch, so it is the quick check after a game update.
+
+**Startup order.** `entry.cpp` holds the library initializer and is linked last, because
+initializers run in link order and it uses the other files' globals.
+
+Checked on 1.20.2 and 1.20.2.1 (Apple M5, Rosetta 2):
+- The self-test finds everything.
+- The game reaches the main menu with all patched code pages (63, or 67 with a pack), Steam works
+  through the stand-in library, and the settings window opens.
+- A test pack's strategy file and `NAI` defines are loaded by the game.
+- In a campaign, with land and navy handed over: every module resolves through
+  `owner = CCountryAI` to its country; for the human country the land general and the naval call
+  sites run, and the political, foreign, interior and cryptology modules and the four air call
+  sites are skipped; AI countries are untouched.
+
+Not yet checked: multiplayer, and clicking the in-game panel's buttons.
+
+**Testing a campaign without touching the game.** The game can start a campaign by itself:
+```bash
+cd "<game folder>" && ./hoi4.app/Contents/MacOS/hoi4 -hands_off -start_speed=2
+```
+It plays `NGame.HANDS_OFF_START_TAG` as the human country, unpaused. Set areas in `human_ai.ini`
+first; `human_ai.log` then has a `first call ... ai_country=0 mine=1 run=<0|1>` line for each
+module the first time it runs for the human country. The run overwrites `autosave.hoi4` after a
+game month, so back that file up or stop sooner.
+
+The status file (`human_ai_status.ini`) also says which optional parts matched this game version
+(`air_navy_split`, `multiplayer`, `packs`) and the current `role`; the window shows a note for
+any that are off. `human_ai.log` is moved to `human_ai.log.old` at startup once it passes 1 MB.

@@ -29,8 +29,11 @@ it back. Changes apply within a second.
 - It closes by itself when the game exits.
 - Its choices are kept in `human_ai.ini` in the game folder.
 
-**In-game panel (optional mod).** With the **Human AI** mod in your playset, a **Human AI** button
-sits in the bottom-left corner of the map. It opens the same controls in the game's own UI.
+**In-game panel.** A **Human AI** button sits in the bottom-left corner of the map. It opens the
+same controls in the game's own UI, plus **Military to AI** (land, air and navy) and **Away** (the
+AI runs everything until you click **I'm back**, which restores your own choices).
+- **On Mac it's built in** and is the main way to use Human AI: nothing to add in the launcher. On
+  Windows it's the optional **Human AI** mod: add it to your playset.
 - The panel's choices are **saved with each campaign**.
 - Loading a save, or opening the panel, applies that campaign's choices. The settings window
   updates to match.
@@ -92,7 +95,9 @@ area still on **You** as well. If that already differs, compare against that run
 
 ## Install
 
-Hearts of Iron IV **1.19.x**, Windows, single-player.
+### Windows
+
+Hearts of Iron IV **1.19.x**, single-player.
 
 1. Download `human_ai-<version>.zip` from [Releases](../../releases).
 2. Copy `version.dll` and `HumanAI.exe` from `Hearts of Iron IV (game folder)` next to `hoi4.exe`.
@@ -108,6 +113,52 @@ It does nothing until step 2 is done.
 
 To uninstall, delete `version.dll` and `HumanAI.exe` (plus `human_ai.ini`, `human_ai_status.ini`
 and `human_ai.log` if you want a clean folder), and remove the mod from your playset.
+
+### macOS
+
+Hearts of Iron IV **1.20.x** from Steam, on Apple Silicon or Intel Macs.
+
+1. Download `human_ai-<version>-mac.zip` from [Releases](../../releases) and unzip it.
+2. Quit the game, open **Terminal**, and run the installer from the unzipped folder:
+   ```bash
+   bash "Human AI/install.sh"
+   ```
+   If the game isn't in Steam's default library, say where it is:
+   `HOI4_DIR="/path/to/Hearts of Iron IV" bash "Human AI/install.sh"`.
+3. Start the game from Steam as usual. In a game, click **Human AI** at the bottom left of the
+   map.
+
+What the installer changes, all in the game folder: Steam's `libsteam_api.dylib` is renamed to
+`libsteam_api_real.dylib`, and Human AI's library takes its name, so the game loads it. It passes
+every Steam call straight through to the real one. The panel's files go in `human_ai_panel`, which
+the library adds to the game's files when it starts, so the panel needs no mod or playset.
+`HumanAI.app`, the optional separate window, is copied next to it.
+
+- **The built-in panel changes the game's checksum**, as any mod would. For multiplayer with people
+  who don't have Human AI, set `ingame_panel=0` in `human_ai.ini` (or untick it in the separate
+  window) and restart the game.
+- **The separate window** no longer opens by itself on Mac. Double-click `HumanAI.app` in the game
+  folder while the game runs, or set `launch_app=1` to have it open with the game.
+- If you used the earlier Mac version, the installer removes its launcher mod from your
+  Documents `mod` folder; take **Human AI** out of your playset if it's still listed.
+
+- **After a game update**, or Steam's *Verify integrity of game files*, Steam puts its own library
+  back and the game is plain vanilla again. Run the installer again.
+- **To uninstall:** `bash "Human AI/install.sh" uninstall`.
+- **Separate window extras** (Mac only for now): **Presets** sets a common split in one
+  click (for example *Armed forces: land, air, navy*); **Away** hands everything to the AI and
+  gives your own split back when you return; **Open log** and **Game folder** are shortcuts; and
+  the status line says how many areas the AI is running and whether any part of the mod isn't
+  available on your game version.
+- The window sits on top of a windowed or borderless game. macOS doesn't let other windows over
+  a game in exclusive fullscreen.
+- `human_ai.ini`, `human_ai.log` and `human_ai_packs` are in the game folder, as on Windows (in
+  Steam: right-click the game, *Manage* → *Browse local files*).
+
+To build it yourself you only need Apple's Command Line Tools: `native/mac/build.sh`, then
+`native/mac/install.sh`.
+
+### Both
 
 To stop the window opening by itself, set `launch_app=0` in `human_ai.ini`. You can still edit that
 file by hand: `1` means the AI runs that area for you.

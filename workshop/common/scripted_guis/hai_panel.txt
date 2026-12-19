@@ -69,6 +69,7 @@ scripted_gui = {
 		effects = {
 			hai_close_click = { clr_global_flag = hai_panel_open }
 			hai_all_ai_click = {
+				clr_global_flag = hai_away
 				set_global_flag = hai_foreign_ai
 				log = "HAI_CMD foreign 1"
 				set_global_flag = hai_political_ai
@@ -86,7 +87,27 @@ scripted_gui = {
 				set_global_flag = hai_cryptology_ai
 				log = "HAI_CMD cryptology 1"
 			}
+			hai_military_ai_click = {
+				clr_global_flag = hai_away
+				clr_global_flag = hai_foreign_ai
+				log = "HAI_CMD foreign 0"
+				clr_global_flag = hai_political_ai
+				log = "HAI_CMD political 0"
+				clr_global_flag = hai_interior_ai
+				log = "HAI_CMD interior 0"
+				set_global_flag = hai_land_ai
+				log = "HAI_CMD land 1"
+				set_global_flag = hai_air_ai
+				log = "HAI_CMD air 1"
+				set_global_flag = hai_navy_ai
+				log = "HAI_CMD navy 1"
+				clr_global_flag = hai_volunteers_ai
+				log = "HAI_CMD volunteers 0"
+				clr_global_flag = hai_cryptology_ai
+				log = "HAI_CMD cryptology 0"
+			}
 			hai_all_me_click = {
+				clr_global_flag = hai_away
 				clr_global_flag = hai_foreign_ai
 				log = "HAI_CMD foreign 0"
 				clr_global_flag = hai_political_ai
@@ -104,24 +125,136 @@ scripted_gui = {
 				clr_global_flag = hai_cryptology_ai
 				log = "HAI_CMD cryptology 0"
 			}
-			hai_foreign_to_ai_click = { set_global_flag = hai_foreign_ai log = "HAI_CMD foreign 1" }
-			hai_foreign_to_me_click = { clr_global_flag = hai_foreign_ai log = "HAI_CMD foreign 0" }
-			hai_political_to_ai_click = { set_global_flag = hai_political_ai log = "HAI_CMD political 1" }
-			hai_political_to_me_click = { clr_global_flag = hai_political_ai log = "HAI_CMD political 0" }
-			hai_interior_to_ai_click = { set_global_flag = hai_interior_ai log = "HAI_CMD interior 1" }
-			hai_interior_to_me_click = { clr_global_flag = hai_interior_ai log = "HAI_CMD interior 0" }
-			hai_land_to_ai_click = { set_global_flag = hai_land_ai log = "HAI_CMD land 1" }
-			hai_land_to_me_click = { clr_global_flag = hai_land_ai log = "HAI_CMD land 0" }
-			hai_air_to_ai_click = { set_global_flag = hai_air_ai log = "HAI_CMD air 1" }
-			hai_air_to_me_click = { clr_global_flag = hai_air_ai log = "HAI_CMD air 0" }
-			hai_navy_to_ai_click = { set_global_flag = hai_navy_ai log = "HAI_CMD navy 1" }
-			hai_navy_to_me_click = { clr_global_flag = hai_navy_ai log = "HAI_CMD navy 0" }
-			hai_volunteers_to_ai_click = { set_global_flag = hai_volunteers_ai log = "HAI_CMD volunteers 1" }
-			hai_volunteers_to_me_click = { clr_global_flag = hai_volunteers_ai log = "HAI_CMD volunteers 0" }
-			hai_cryptology_to_ai_click = { set_global_flag = hai_cryptology_ai log = "HAI_CMD cryptology 1" }
-			hai_cryptology_to_me_click = { clr_global_flag = hai_cryptology_ai log = "HAI_CMD cryptology 0" }
+			hai_away_click = {
+				if = { limit = { has_global_flag = hai_foreign_ai } set_global_flag = hai_foreign_kept }
+				else = { clr_global_flag = hai_foreign_kept }
+				if = { limit = { has_global_flag = hai_political_ai } set_global_flag = hai_political_kept }
+				else = { clr_global_flag = hai_political_kept }
+				if = { limit = { has_global_flag = hai_interior_ai } set_global_flag = hai_interior_kept }
+				else = { clr_global_flag = hai_interior_kept }
+				if = { limit = { has_global_flag = hai_land_ai } set_global_flag = hai_land_kept }
+				else = { clr_global_flag = hai_land_kept }
+				if = { limit = { has_global_flag = hai_air_ai } set_global_flag = hai_air_kept }
+				else = { clr_global_flag = hai_air_kept }
+				if = { limit = { has_global_flag = hai_navy_ai } set_global_flag = hai_navy_kept }
+				else = { clr_global_flag = hai_navy_kept }
+				if = { limit = { has_global_flag = hai_volunteers_ai } set_global_flag = hai_volunteers_kept }
+				else = { clr_global_flag = hai_volunteers_kept }
+				if = { limit = { has_global_flag = hai_cryptology_ai } set_global_flag = hai_cryptology_kept }
+				else = { clr_global_flag = hai_cryptology_kept }
+				set_global_flag = hai_away
+				set_global_flag = hai_foreign_ai
+				log = "HAI_CMD foreign 1"
+				set_global_flag = hai_political_ai
+				log = "HAI_CMD political 1"
+				set_global_flag = hai_interior_ai
+				log = "HAI_CMD interior 1"
+				set_global_flag = hai_land_ai
+				log = "HAI_CMD land 1"
+				set_global_flag = hai_air_ai
+				log = "HAI_CMD air 1"
+				set_global_flag = hai_navy_ai
+				log = "HAI_CMD navy 1"
+				set_global_flag = hai_volunteers_ai
+				log = "HAI_CMD volunteers 1"
+				set_global_flag = hai_cryptology_ai
+				log = "HAI_CMD cryptology 1"
+			}
+			hai_back_click = {
+				clr_global_flag = hai_away
+				if = {
+					limit = { has_global_flag = hai_foreign_kept }
+					set_global_flag = hai_foreign_ai
+					log = "HAI_CMD foreign 1"
+				}
+				else = {
+					clr_global_flag = hai_foreign_ai
+					log = "HAI_CMD foreign 0"
+				}
+				if = {
+					limit = { has_global_flag = hai_political_kept }
+					set_global_flag = hai_political_ai
+					log = "HAI_CMD political 1"
+				}
+				else = {
+					clr_global_flag = hai_political_ai
+					log = "HAI_CMD political 0"
+				}
+				if = {
+					limit = { has_global_flag = hai_interior_kept }
+					set_global_flag = hai_interior_ai
+					log = "HAI_CMD interior 1"
+				}
+				else = {
+					clr_global_flag = hai_interior_ai
+					log = "HAI_CMD interior 0"
+				}
+				if = {
+					limit = { has_global_flag = hai_land_kept }
+					set_global_flag = hai_land_ai
+					log = "HAI_CMD land 1"
+				}
+				else = {
+					clr_global_flag = hai_land_ai
+					log = "HAI_CMD land 0"
+				}
+				if = {
+					limit = { has_global_flag = hai_air_kept }
+					set_global_flag = hai_air_ai
+					log = "HAI_CMD air 1"
+				}
+				else = {
+					clr_global_flag = hai_air_ai
+					log = "HAI_CMD air 0"
+				}
+				if = {
+					limit = { has_global_flag = hai_navy_kept }
+					set_global_flag = hai_navy_ai
+					log = "HAI_CMD navy 1"
+				}
+				else = {
+					clr_global_flag = hai_navy_ai
+					log = "HAI_CMD navy 0"
+				}
+				if = {
+					limit = { has_global_flag = hai_volunteers_kept }
+					set_global_flag = hai_volunteers_ai
+					log = "HAI_CMD volunteers 1"
+				}
+				else = {
+					clr_global_flag = hai_volunteers_ai
+					log = "HAI_CMD volunteers 0"
+				}
+				if = {
+					limit = { has_global_flag = hai_cryptology_kept }
+					set_global_flag = hai_cryptology_ai
+					log = "HAI_CMD cryptology 1"
+				}
+				else = {
+					clr_global_flag = hai_cryptology_ai
+					log = "HAI_CMD cryptology 0"
+				}
+			}
+			hai_foreign_to_ai_click = { clr_global_flag = hai_away set_global_flag = hai_foreign_ai log = "HAI_CMD foreign 1" }
+			hai_foreign_to_me_click = { clr_global_flag = hai_away clr_global_flag = hai_foreign_ai log = "HAI_CMD foreign 0" }
+			hai_political_to_ai_click = { clr_global_flag = hai_away set_global_flag = hai_political_ai log = "HAI_CMD political 1" }
+			hai_political_to_me_click = { clr_global_flag = hai_away clr_global_flag = hai_political_ai log = "HAI_CMD political 0" }
+			hai_interior_to_ai_click = { clr_global_flag = hai_away set_global_flag = hai_interior_ai log = "HAI_CMD interior 1" }
+			hai_interior_to_me_click = { clr_global_flag = hai_away clr_global_flag = hai_interior_ai log = "HAI_CMD interior 0" }
+			hai_land_to_ai_click = { clr_global_flag = hai_away set_global_flag = hai_land_ai log = "HAI_CMD land 1" }
+			hai_land_to_me_click = { clr_global_flag = hai_away clr_global_flag = hai_land_ai log = "HAI_CMD land 0" }
+			hai_air_to_ai_click = { clr_global_flag = hai_away set_global_flag = hai_air_ai log = "HAI_CMD air 1" }
+			hai_air_to_me_click = { clr_global_flag = hai_away clr_global_flag = hai_air_ai log = "HAI_CMD air 0" }
+			hai_navy_to_ai_click = { clr_global_flag = hai_away set_global_flag = hai_navy_ai log = "HAI_CMD navy 1" }
+			hai_navy_to_me_click = { clr_global_flag = hai_away clr_global_flag = hai_navy_ai log = "HAI_CMD navy 0" }
+			hai_volunteers_to_ai_click = { clr_global_flag = hai_away set_global_flag = hai_volunteers_ai log = "HAI_CMD volunteers 1" }
+			hai_volunteers_to_me_click = { clr_global_flag = hai_away clr_global_flag = hai_volunteers_ai log = "HAI_CMD volunteers 0" }
+			hai_cryptology_to_ai_click = { clr_global_flag = hai_away set_global_flag = hai_cryptology_ai log = "HAI_CMD cryptology 1" }
+			hai_cryptology_to_me_click = { clr_global_flag = hai_away clr_global_flag = hai_cryptology_ai log = "HAI_CMD cryptology 0" }
 		}
 		triggers = {
+			hai_away_visible = { NOT = { has_global_flag = hai_away } }
+			hai_back_visible = { has_global_flag = hai_away }
 			hai_foreign_to_ai_visible = { NOT = { has_global_flag = hai_foreign_ai } }
 			hai_foreign_to_me_visible = { has_global_flag = hai_foreign_ai }
 			hai_political_to_ai_visible = { NOT = { has_global_flag = hai_political_ai } }

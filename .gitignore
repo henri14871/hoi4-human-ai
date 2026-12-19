@@ -2,3 +2,4 @@ native/build/
 dist/
 __pycache__/
 *.log
+native/mac/out/
